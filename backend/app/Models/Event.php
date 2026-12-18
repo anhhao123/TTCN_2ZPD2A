@@ -23,6 +23,8 @@ class Event extends Model
         'points',
         'approval_status',
         'approved_by',
+        'checkin_code',
+        'checkin_expires_at',
     ];
 
     public function club()

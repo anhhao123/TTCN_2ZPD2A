@@ -14,6 +14,7 @@ class EventRegistration extends Model
     protected $fillable = [
         'event_id',
         'user_id',
+        'status',
         'registered_at',
         'attendance_status',
         'checked_in_at',
