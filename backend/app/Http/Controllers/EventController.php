@@ -19,10 +19,14 @@ class EventController extends Controller
                 ->where('role_in_club', 'president')
                 ->pluck('club_id');
             $query->whereIn('club_id', $myClubIds);
-        } elseif ($user && $user->role === 'Student') {
-            $query->where('approval_status', 'đã duyệt')
-                ->where('end_time', '>=', now());
-        }
+      } elseif ($user && $user->role === 'Student') {
+        $query->where('approval_status', 'đã duyệt')
+        ->where('end_time', '>=', now())
+        ->whereDoesntHave('registrations', function ($q) use ($user) {
+            $q->where('user_id', $user->id)
+              ->whereNotNull('checked_in_at');
+        });
+}
 
         $events = $query->orderBy('start_time', 'asc')->get()->map(function ($event) use ($user) {
             if ($user) {
@@ -217,7 +221,7 @@ class EventController extends Controller
         }
 
         $registration->update([
-            'attendance_status' => 'đã tham gia',
+            'attendance_status' => 'đã điểm danh hợp lệ',
             'checked_in_at' => now(),
         ]);
 

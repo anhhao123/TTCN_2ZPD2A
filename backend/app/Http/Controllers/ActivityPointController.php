@@ -49,15 +49,15 @@ public function exportCsv(Request $request)
             fputcsv($file, ['MSSV', 'Ho va ten', 'Su kien', 'Hoc ky', 'Tieu chi', 'Diem RL']);
 
             foreach ($points as $p) {
-                fputcsv($file, [
-                    $p->user?->username ?? '',
-                    $p->user?->full_name ?? '',
-                    $p->event?->event_name ?? '',
-                    $p->semester ?? '',
-                    $p->criteria_category ?? '',
-                    $p->points ?? 0,
-                ]);
-            }
+    fputcsv($file, [
+        $p->user?->username ?? '',
+        $p->user?->full_name ?? '',
+        $p->event?->event_name ?? '',
+        $p->semester ?? '',
+        $p->event?->criteria_category ?? '',
+        $p->points_earned ?? 0,
+    ]);
+}
 
             fclose($file);
         };

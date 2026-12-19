@@ -14,24 +14,46 @@ class ClubFundController extends Controller
     }
 
     public function store(Request $request, $clubId)
-    {
-        $request->validate([
-            'title' => 'required|string|max:255',
-            'amount' => 'required|numeric',
-            'type' => 'required|in:Income,Expense',
-        ]);
+{
+    $description = $request->input('description') ?? $request->input('title');
+    $rawType = $request->input('transaction_type') ?? $request->input('type');
 
-        $fund = ClubFund::create([
-            'club_id' => $clubId,
-            'title' => $request->title,
-            'amount' => $request->amount,
-            'type' => $request->type,
-            'created_by' => $request->user()->id,
-        ]);
+    $typeMap = [
+        'Income' => 'thu',
+        'income' => 'thu',
+        'thu' => 'thu',
+        'Thu' => 'thu',
+        'Thu quỹ' => 'thu',
+        'Expense' => 'chi',
+        'expense' => 'chi',
+        'chi' => 'chi',
+        'Chi' => 'chi',
+        'Chi quỹ' => 'chi',
+    ];
+    $transactionType = $typeMap[$rawType] ?? $rawType;
 
-        return response()->json([
-            'message' => 'Thêm giao dịch quỹ thành công',
-            'fund' => $fund
-        ], 201);
-    }
+    $request->merge([
+        'description' => $description,
+        'transaction_type' => $transactionType,
+    ]);
+
+    $request->validate([
+        'description' => 'required|string|max:255',
+        'amount' => 'required|numeric|min:0',
+        'transaction_type' => 'required|in:thu,chi',
+    ]);
+
+    $fund = ClubFund::create([
+        'club_id' => $clubId,
+        'description' => $request->description,
+        'amount' => $request->amount,
+        'transaction_type' => $request->transaction_type,
+        'created_by' => $request->user()->id,
+    ]);
+
+    return response()->json([
+        'message' => 'Thêm giao dịch quỹ thành công',
+        'fund' => $fund,
+    ], 201);
+}
 }
